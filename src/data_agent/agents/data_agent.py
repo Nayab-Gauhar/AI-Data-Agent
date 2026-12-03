@@ -36,7 +36,7 @@ def etl_node(state : DataAgentSchema):
     )
     final_response = response['messages'][-1].content
 
-    state.messages = state.messages + [final_response]
+    state.messages = state.messages + [AIMessage(content=final_response)]
 
     return state
 
