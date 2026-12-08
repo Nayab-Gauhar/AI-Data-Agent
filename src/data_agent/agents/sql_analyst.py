@@ -4,6 +4,8 @@ from langchain_core.messages import HumanMessage,AIMessage
 from langgraph.graph import StateGraph,START,END
 import os
 from data_agent.utils.Database import DatabaseUtils
+from data_agent.utils.sql_validator import validate_sql
+from sqlglot.errors import SqlglotError
 
 #connection details
 conn_details = {
@@ -110,6 +112,19 @@ def generate_sql(state : AgentSchema):
 
     return state
 
+def validate_generated_sql(state : AgentSchema) -> AgentSchema:
+
+    try:
+        state.generated_sql_query = validate_sql(state.generated_sql_query)
+        state.is_safe = "Yes"
+        state.comments = ""
+
+    except (ValueError, SqlglotError) as e:
+        state.is_safe = "No"
+        state.comments = str(e)
+
+    return state
+
 def is_safe_sql(state : AgentSchema) -> AgentSchema:
 
     sql_query = state.generated_sql_query
@@ -198,12 +213,22 @@ sql_object_graph.add_node("is_safe_sql",is_safe_sql)
 sql_object_graph.add_node("canceled_sql",canceled_sql)
 sql_object_graph.add_node("execute_sql",execute_sql)
 sql_object_graph.add_node("represent_final_answer",represent_final_answer)
+sql_object_graph.add_node("validate_generated_sql",validate_generated_sql)
 
 #Edges
 sql_object_graph.add_edge(START,"curated_ques")
 sql_object_graph.add_edge("curated_ques","prompt_query_context")
 sql_object_graph.add_edge("prompt_query_context","generate_sql")
-sql_object_graph.add_edge("generate_sql","is_safe_sql")
+sql_object_graph.add_edge("generate_sql","validate_generated_sql")
+
+#SQL validation and execution edges
+# sql_object_graph.add_edge("validate_generated_sql","is_safe_sql")
+sql_object_graph.add_conditional_edges("validate_generated_sql",lambda state: state.is_safe,{
+    "Yes": "is_safe_sql",
+    "No": "canceled_sql"
+})
+
+#LLM judge edges
 sql_object_graph.add_conditional_edges("is_safe_sql",lambda state: state.is_safe,{
     "Yes": "execute_sql",
     "No": "canceled_sql"

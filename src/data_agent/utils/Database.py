@@ -61,13 +61,22 @@ class DatabaseUtils:
         return schema_info_context
 
     def execute_sql(self,query):
+        connection = self.connection
+
         try:
-            connection = self.connection
+            if connection is None:
+                raise Exception("Database connection is not established.")    
+            connection.set_session(readonly=True)
+
             cursor = connection.cursor()
+
+            cursor.execute("SET LOCAL statement_timeout = 10000") #local current transaction timeout to 10 seconds ke liye hai
             cursor.execute(query)
+            
             result = cursor.fetchall()
-            connection.commit()
+            
             return str(result)
+
         except Exception as e:
             print(f"Error Executing query: {e}")
             return None
