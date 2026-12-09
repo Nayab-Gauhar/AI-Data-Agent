@@ -26,9 +26,11 @@ class ETLAgentSchema(BaseModel):
 
 
 class RouterSchema(BaseModel):
-    answer: Literal["sql","etl"] = Field(..., description="Indicates whether the user's question is related to SQL or ETL operations")
+    answer: Literal["sql","etl","general"] = Field(..., description="Indicates whether the user's question is related to SQL or ETL operations or general question")
     comments: str = Field(..., description="Additional comments or feedback regarding the classification of the user's question")
+
 
 class DataAgentSchema(BaseModel):
     messages : Annotated[list,add_messages] = Field(..., description="List of messages to be processed by the Data agent")
     route_response : str = Field(..., description="The response from the router indicating whether to route to SQL or ETL operations")    
+
