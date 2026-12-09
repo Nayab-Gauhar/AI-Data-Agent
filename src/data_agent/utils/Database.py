@@ -62,7 +62,7 @@ class DatabaseUtils:
 
     def execute_sql(self,query):
         connection = self.connection
-
+        cursor = None
         try:
             if connection is None:
                 raise Exception("Database connection is not established.")    
@@ -77,9 +77,8 @@ class DatabaseUtils:
             
             return str(result)
 
-        except Exception as e:
-            print(f"Error Executing query: {e}")
-            return None
+        except Exception:
+            raise
         #ab yahan band krenge
         finally:
             if cursor:

@@ -1,4 +1,4 @@
-from data_agent.agents.data_agent import data_agent
+from data_agent.agents.route_data_agent import data_agent
 from langchain_core.messages import HumanMessage
 
 if __name__ == "__main__":
