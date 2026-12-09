@@ -3,8 +3,8 @@ from data_agent.utils.llm_pick import pick_llm
 from data_agent.Models.schema import RouterSchema,DataAgentSchema
 from langchain_core.messages import HumanMessage,AIMessage,SystemMessage
 from langgraph.graph import StateGraph,START,END
-from etl_analyst import etl_analyst
-from sql_analyst import sql_analyst
+from .etl_analyst import etl_analyst
+from .sql_analyst import sql_analyst
 
 llm = pick_llm("low")
 
@@ -106,10 +106,10 @@ data_agent = data_agent_graph.compile()
 
 #Optional
 
-from IPython.display import display, Image
-img = Image(data_agent.get_graph().draw_mermaid_png())
-with open("data_agent_graph.png", "wb") as f:
-    f.write(img.data)
+# from IPython.display import display, Image
+# img = Image(data_agent.get_graph().draw_mermaid_png())
+# with open("data_agent_graph.png", "wb") as f:
+#     f.write(img.data)
 
 if __name__ == "__main__":
 
