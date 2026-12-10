@@ -4,19 +4,14 @@ from langchain_core.messages import HumanMessage,AIMessage
 from langgraph.graph import StateGraph,START,END
 import os
 import psycopg2
+from dotenv import load_dotenv
 from data_agent.utils.Database import DatabaseUtils
 from data_agent.utils.sql_validator import validate_sql
 from sqlglot.errors import SqlglotError
+load_dotenv()
 
 #connection details
-conn_details = {
-    "host": os.environ['host'],
-    "port": int(os.environ['port']),
-    "database": os.environ['database'],
-    "user": os.environ['user'],
-    "password": os.environ['password'],
-}
-
+DATABASE_URL = os.environ["DATABASE_URL"]
 
 #AI AGENT
 def curated_ques(state : AgentSchema) -> AgentSchema:
@@ -62,7 +57,7 @@ def prompt_query_context(state : AgentSchema) -> AgentSchema:
 
     curated_questions = state.curated_ques
 
-    obj = DatabaseUtils(conn_details)
+    obj = DatabaseUtils(DATABASE_URL)
 
     schema_info = obj.schema_detail("public")
 
@@ -199,7 +194,7 @@ def execute_sql(state : AgentSchema) -> AgentSchema:
     state.retryable = False  # First check the retryable status before executing the SQL query
 
     try:
-        obj = DatabaseUtils(conn_details)
+        obj = DatabaseUtils(DATABASE_URL)
 
         state.sql_query_execution_result = obj.execute_sql(state.generated_sql_query)
 
@@ -313,12 +308,12 @@ sql_analyst = sql_object_graph.compile()
 
 if __name__ == "__main__":
     # Generate and save graph visualization
-    graph_image = sql_analyst.get_graph().draw_mermaid_png()
+    # graph_image = sql_analyst.get_graph().draw_mermaid_png()
 
-    with open("sql_analyst_graph.png", "wb") as f:
-        f.write(graph_image)
+    # with open("sql_analyst_graph.png", "wb") as f:
+    #     f.write(graph_image)
 
-    print("Graph saved: sql_analyst_graph.png")
+    # print("Graph saved: sql_analyst_graph.png")
 
     input_schema = {
         "messages": [],

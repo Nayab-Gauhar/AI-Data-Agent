@@ -5,11 +5,10 @@ load_dotenv()
 
 class DatabaseUtils:
 
-    def __init__(self,db_config):
-        self.db_config = db_config
+    def __init__(self,database_url : str):
         try:
-            self.connection = psycopg2.connect(**db_config)
-        except Exception as e:
+            self.connection = psycopg2.connect(database_url)
+        except psycopg2.OperationalError as e:
             print(f"Error connecting to the Database :{e}")
             self.connection = None
         

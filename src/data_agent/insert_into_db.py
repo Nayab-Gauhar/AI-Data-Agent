@@ -1,33 +1,26 @@
 import os
 import csv
+from pathlib import Path
+
 import psycopg2
 from psycopg2 import sql
 from dotenv import load_dotenv
 load_dotenv()
 
-if 'port' not in os.environ:
-    os.environ['port'] = '5432'
 
 # ============================================================
 # CONFIGURATION
 # ============================================================
 
-DB_CONFIG = {
-    "host": os.environ['host'],
-    "port": int(os.environ['port']),
-    "database": os.environ['database'],
-    "user": os.environ['user'],
-    "password": os.environ['password'],
-}
-
-CSV_DIR = "data"
+# CSV_DIR = "data"
+CSV_DIR = Path(__file__).resolve().parent / "data"
 
 
 # ============================================================
 # DATABASE CONNECTION
 # ============================================================
 
-conn = psycopg2.connect(**DB_CONFIG)
+conn = psycopg2.connect(os.environ['ADMIN_DATABASE_URL'])
 conn.autocommit = False
 
 cursor = conn.cursor()
