@@ -85,15 +85,6 @@ class DatabaseUtils:
             if connection:
                 connection.close()
 
-
-# obj = DatabaseUtils({
-#     "host": os.environ['host'],
-#     "port": int(os.environ['port']),
-#     "database": os.environ['database'],
-#     "user": os.environ['user'],
-#     "password": os.environ['password'],
-# })
-
 # result = obj.schema_detail("public")
 
 
